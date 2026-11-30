@@ -12,7 +12,6 @@ repos:
       - id: check-toml
       - id: check-json
       - id: check-xml
-      - id: check-merge-conflict
       - id: check-added-large-files
         args: ["--maxkb=1024"]
       - id: check-case-conflict

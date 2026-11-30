@@ -20,7 +20,7 @@ A Rust library and CLI starter with strict validation. The toolchain is defined 
 5. Follow the setup and checks below. Keep `publish = false` until intentionally
    preparing a crates.io release; replace all placeholder metadata first.
 
-Commit `Cargo.lock` for reproducible development and CI, including for libraries.
+Commit `Cargo.lock` for reproducible development, including for libraries.
 Downstream library consumers resolve their own locks.
 
 ## Development Setup
@@ -42,32 +42,24 @@ cargo run --locked -- Rust
 [rust-toolchain.toml](rust-toolchain.toml). The CLI prints `Hello, World!` by default
 and accepts an optional name. The library exposes `project_name::greet`.
 
-Install the extra development tools once (also used in CI):
+Cargo will download and build project dependencies as you add them.
+
+## Git Hooks
+
+Install [pre-commit](https://pre-commit.com/#installation), then run:
 
 ```text
-cargo install cargo-llvm-cov --locked
-cargo install cargo-deny --locked
+pre-commit install --install-hooks
+pre-commit run --all-files
 ```
 
-To reproduce CI exactly, use the tool versions pinned in
-[.github/workflows/ci.yml](.github/workflows/ci.yml).
-
-Git hooks use [pre-commit](https://pre-commit.com), not a runtime dependency.
-Run them with [uv](https://docs.astral.sh/uv/):
-
-```text
-uv tool run --from pre-commit pre-commit install --install-hooks
-uv tool run --from pre-commit pre-commit run --all-files
-```
-
-Alternatively install pre-commit with pipx and use `pre-commit` directly.
-Hooks check file hygiene, formatting, Clippy, tests, documentation, and
-Conventional Commit messages. No hooks are installed automatically. Their first
-run downloads isolated environments. Files must be tracked for `--all-files`.
+The hooks check file hygiene, formatting, Clippy, and Conventional Commit
+messages. The first run downloads hook environments. `--all-files` checks
+Git-tracked files; the commit-message hook runs when committing.
 
 ## Checks
 
-Run the same checks locally as CI:
+Run checks locally:
 
 ```text
 cargo fmt --all -- --check
@@ -75,8 +67,6 @@ cargo lint
 cargo test-all
 cargo docs
 cargo test-all --release
-cargo coverage
-cargo deny --locked check
 ```
 
 Useful development commands:
@@ -85,14 +75,13 @@ Useful development commands:
 cargo fmt --all
 cargo clippy --fix --allow-dirty --all-targets --all-features
 cargo docs --open
-cargo coverage --html --output-dir coverage
 cargo tree --duplicates
 ```
 
 Review automated fixes and rerun `cargo lint`. Aliases live in
 [.cargo/config.toml](.cargo/config.toml) and use `--locked` to reject stale lockfiles.
 `cargo test-all` includes doctests (unlike `cargo test --all-targets`). Clippy checks
-every target. The coverage threshold is configured in the coverage alias.
+every target.
 
 ## Strictness Policy
 
@@ -105,20 +94,10 @@ Use `#[expect(clippy::lint_name, reason = "explanation")]` for lint exceptions s
 stale exceptions are reported. Fallible tests can return `Result` instead of
 unwrapping errors. Linting is not a proof of correctness or security.
 
-## Dependencies And CI
+## Dependencies
 
-[deny.toml](deny.toml) defines dependency security, license, version, and source
-policies. Review these settings for your project's distribution needs. License
-checks are tooling, not legal advice. RustSec checks require network access.
-
-Use `cargo add crate-name` to add dependencies and update the lockfile. Resolve
-duplicates before adding narrowly justified exceptions in [deny.toml](deny.toml).
-Add dependencies only when needed.
-
-CI checks and supported platforms are defined in
-[.github/workflows/ci.yml](.github/workflows/ci.yml). Dependency update settings
-live in [.github/dependabot.yml](.github/dependabot.yml). Configure branch
-protection to require CI. Hosted jobs only run after pushing to GitHub.
+Use `cargo add crate-name` to add dependencies and update the lockfile. Add
+dependencies only when needed. Use `cargo update` to update the lockfile.
 
 ## Maintenance
 
@@ -126,8 +105,6 @@ When upgrading Rust, review [rust-toolchain.toml](rust-toolchain.toml) and the
 `package.rust-version` and `package.edition` settings in [Cargo.toml](Cargo.toml),
 then run every check. Compiler and Clippy updates may introduce new lint failures.
 
-Review tool updates regularly. Run `pre-commit autoupdate` (through uv if needed),
-and update development-tool pins in [.github/workflows/ci.yml](.github/workflows/ci.yml).
 Tune release-profile settings in [Cargo.toml](Cargo.toml) from measurements.
 
 ## Editor And Layout
@@ -139,8 +116,7 @@ configurations are included. CodeLLDB may need additional platform setup.
 
 ```text
 .cargo/config.toml          Cargo aliases and strict rustdoc flags
-.github/workflows/ci.yml    Cross-platform checks, coverage, dependency policy
-.github/dependabot.yml      Scheduled dependency/action updates
+.pre-commit-config.yaml     Git hook configuration
 .vscode/                    Editor, tasks, and debugger configuration
 src/lib.rs                  Documented reusable library API
 src/main.rs                 Thin CLI entry point
@@ -150,8 +126,6 @@ Cargo.toml                  Package metadata, lints, release profile
 Cargo.lock                  Committed resolution for reproducibility
 rust-toolchain.toml         Rust toolchain and components
 rustfmt.toml                Formatting settings
-deny.toml                   Dependency and license policy
-.pre-commit-config.yaml     File hygiene, Rust checks, etc.
 ```
 
 Keep reusable behavior in the library and entry points thin. Remove `src/main.rs`,

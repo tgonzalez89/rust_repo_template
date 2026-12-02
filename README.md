@@ -65,7 +65,6 @@ Run checks locally:
 cargo fmt --all -- --check
 cargo lint
 cargo test-all
-cargo docs
 cargo test-all --release
 ```
 
@@ -74,7 +73,6 @@ Useful development commands:
 ```text
 cargo fmt --all
 cargo clippy --fix --allow-dirty --all-targets --all-features
-cargo docs --open
 cargo tree --duplicates
 ```
 
@@ -115,7 +113,7 @@ across targets with all features. Build/test tasks and CLI/test debugger
 configurations are included. CodeLLDB may need additional platform setup.
 
 ```text
-.cargo/config.toml          Cargo aliases and strict rustdoc flags
+.cargo/config.toml          Cargo aliases
 .pre-commit-config.yaml     Git hook configuration
 .vscode/                    Editor, tasks, and debugger configuration
 src/lib.rs                  Documented reusable library API
